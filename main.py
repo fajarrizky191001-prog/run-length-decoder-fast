@@ -1,3 +1,4 @@
+# Split counts from letters by byte translation, then repeat each letter.
 import os
 
 name = os.listdir("/input")[0]
