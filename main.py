@@ -1,18 +1,18 @@
-# Split counts from letters by byte translation, then repeat each letter.
+# Byte translation separates tallies from letters; repeats are tabled.
 import os
 
-name = os.listdir("/input")[0]
-with open("/input/" + name, "rb") as f:
-    data = f.read()
-counts = data.translate(bytes.maketrans(b"abcdefghijklmnopqrstuvwxyz", b" " * 26)).split()
-letters = data.translate(None, b"0123456789\n")
-table = [[]] * 97 + [[bytes((c,)) * n for n in range(65)] for c in range(97, 123)]
-out = []
-for c, n in zip(letters, counts):
-    if len(n) == 1:
-        out.append(table[c][n[0] - 48])
+filename = os.listdir("/input")[0]
+with open("/input/" + filename, "rb") as handle:
+    raw = handle.read()
+tallies = raw.translate(bytes.maketrans(b"abcdefghijklmnopqrstuvwxyz", b" " * 26)).split()
+letters = raw.translate(None, b"0123456789\n")
+repeats = [[]] * 97 + [[bytes((code,)) * n for n in range(65)] for code in range(97, 123)]
+pieces = []
+for code, tally in zip(letters, tallies):
+    if len(tally) == 1:
+        pieces.append(repeats[code][tally[0] - 48])
     else:
-        k = int(n)
-        out.append(table[c][k] if k < 65 else bytes((c,)) * k)
-with open("/output/" + name[:-3] + ".out", "wb") as f:
-    f.write(b"".join(out) + b"\n")
+        amount = int(tally)
+        pieces.append(repeats[code][amount] if amount < 65 else bytes((code,)) * amount)
+with open("/output/" + filename[:-3] + ".out", "wb") as handle:
+    handle.write(b"".join(pieces) + b"\n")
